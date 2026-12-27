@@ -1,8 +1,27 @@
-import { Hono } from "hono";
+import { Hono, type Context} from "hono";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 //in local we used StidioServerTransport but in remote we are using WebStandardStreamableHTTPServerTransport
 import { telegramMessageInputSchema, sendTelegramMessage } from "sendkit-core";
+import { createClerkClient } from "@clerk/backend";
+import { generateProtectedResourceMetadata } from "@clerk/mcp-tools/server";
+
+
+const clerkPublishableKey = process.env.CLERK_PUBLISHABLE_KEY;  
+const clerkSecretKey = process.env.CLERK_SECRET_KEY;
+
+if (!clerkPublishableKey){
+    throw new Error("Missing CLERK_PUBLISHABLE_KEY environment variable.");
+}
+
+if (!clerkSecretKey){
+    throw new Error("Missing CLERK_SECRET_KEY environment variable.");
+}
+
+const clerkClient = createClerkClient({
+    publishableKey: clerkPublishableKey,
+    secretKey: clerkSecretKey,
+});
 
 function createServer(botToken: string){
     const server = new McpServer({
@@ -39,9 +58,52 @@ function createServer(botToken: string){
 
 const app = new Hono();
 
+//helper endpoint 
+function protectedResourceMetadatUrl(c: Context, botToken: string){
+    return new URL(`/.well-known/oauth-protected-resource/${botToken}/mcp`, c.req.url).toString();
+}
+
+//401 unauth and www-auth header finds metadata (reuseable function), info about how to properly authenciate
+function unauthorizedMcpResponse(c: Context, botToken: string){
+    c.header(
+        "WWW-Authenticate",
+        `Bearer resource_metadata="${protectedResourceMetadatUrl(c,botToken)}"`,
+    );
+    return c.json({ error: "Unauthorized" }, 401);
+}
+
+app.get("/.well-known/oauth-protected-resource/:botToken/mcp", (c) => {
+    return c.json(
+        generateProtectedResourceMetadata({
+            publishableKey: clerkPublishableKey,
+            resourceUrl: new URL(`/${c.req.param("botToken")}/mcp`, c.req.url).toString(), //passed along HTTP protocol construct
+        }),
+    );
+});
+
 //unlike local we are using an api endpoint for this
 app.post("/:botToken/mcp", async(c) => {
     const botToken = c.req.param("botToken");
+    const authHeader = c.req.header("authorization");
+
+    //not the correct header
+    if(!authHeader?.startsWith("Bearer ")){
+        return unauthorizedMcpResponse(c,botToken);
+    }
+
+    try{
+        const requestState = await clerkClient.authenticateRequest(c.req.raw, {
+            acceptsToken: "oauth_token",
+        });
+        //not authenicated
+        if(!requestState.isAuthenticated){
+            return unauthorizedMcpResponse(c,botToken);
+        }
+    }catch{
+        //something broke so once again authorize
+        return unauthorizedMcpResponse(c,botToken);
+    }
+
     const server = createServer(botToken);
 
     const transport = new WebStandardStreamableHTTPServerTransport({
@@ -66,5 +128,12 @@ const port = Number(process.env.PORT ?? 3000);
 
 export default{
     port,
-    fetch: app.fetch,
+    //updating this fetch after we have added clerk this is to prevent from goig into http rather stay @ HTTPS
+    fetch: (req: Request) => {
+        const url = new URL(req.url);
+        url.protocol = req.headers.get("x-forwarded-proto") ?? url.protocol;
+        url.host = req.headers.get("x-forwarded-host") ?? url.host;
+
+        return app.fetch(new Request(url, req));
+    },
 };
