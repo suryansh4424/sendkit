@@ -1,7 +1,7 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 //handels business logic -
-import { telegramMessageInputSchema, sendTelegramMessage } from "sendkit-core";
+import { telegramMessageInputSchema, sendTelegramMessage } from "@elliot_4424/sendkit-core";
 
 //this is how we can create a local mcp server to register tools and make them available for agents to use
 const server = new McpServer({

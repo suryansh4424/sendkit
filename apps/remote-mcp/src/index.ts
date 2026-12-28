@@ -2,7 +2,7 @@ import { Hono, type Context } from "hono";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 //in local we used StidioServerTransport but in remote we are using WebStandardStreamableHTTPServerTransport
-import { telegramMessageInputSchema, sendTelegramMessage } from "sendkit-core";
+import { telegramMessageInputSchema, sendTelegramMessage } from "@elliot_4424/sendkit-core";
 import { createClerkClient } from "@clerk/backend";
 import { generateProtectedResourceMetadata } from "@clerk/mcp-tools/server";
 

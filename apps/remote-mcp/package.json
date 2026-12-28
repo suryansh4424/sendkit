@@ -11,6 +11,6 @@
     "@clerk/mcp-tools": "^1.2.1",
     "@modelcontextprotocol/sdk": "1.29.0",
     "hono": "^5.0.5",
-    "sendkit-core": "workspace:*"
+    "@elliot_4424/sendkit-core": "workspace:*"
   }
 }

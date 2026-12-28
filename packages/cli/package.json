@@ -1,11 +1,14 @@
 {
-  "name": "sendkit",
+  "name": "@elliot_4424/sendkit",
   "version": "0.0.0",
   "private": true,
   "type": "module",
   "dependencies": {
     "commander": "^15.1.0",
-    "sendkit-core": "workspace:*",
+    "@elliot_4424/sendkit-core": "workspace:*",
     "zod": "^4.6.7"
+  },
+  "scripts" : {
+    "build": "bun --bun tsdown"
   }
 }

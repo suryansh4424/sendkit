@@ -1,6 +1,6 @@
 import { Command } from "commander";
 //import {sendTelegramMessage} from "sendkit-core/src/operations"; - not optimized way
-import { sendTelegramMessage } from "sendkit-core";
+import { sendTelegramMessage } from "@elliot_4424/sendkit-core";
 import { z } from "zod";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
