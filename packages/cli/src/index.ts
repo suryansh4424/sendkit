@@ -1,3 +1,5 @@
+#!/usr/bin/env node
+//she bang
 import { Command } from "commander";
 //import {sendTelegramMessage} from "sendkit-core/src/operations"; - not optimized way
 import { sendTelegramMessage } from "@elliot_4424/sendkit-core";

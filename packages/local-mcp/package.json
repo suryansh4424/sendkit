@@ -1,13 +1,29 @@
 {
   "name": "@elliot_4424/sendkit-mcp",
   "version": "0.0.0",
-  "private": true,
+  "bin" : {
+    "sendkit" : "./dist/index.js"
+  },
+  "files": [
+    "dist"
+  ],
   "type": "module",
+  "main": "./dist/index.js",
+  "module" : "./dist/index.js",
+  "types" : "./dist/index.d.ts",
   "exports": {
-    ".": "./src/index.ts"
+    "." : {
+      "types" : "./dist/index.d.ts",
+      "import" : "./dist/index.js"
+    }
+  },
+  "publishConfig": {
+    "access" : "public"
   },
   "scripts" : {
-    "build" : "bun --bun tsdown"
+    "build" : "bun --bun tsdown",
+    "pack:dry" : "bun run build && bun pm pack --dry-run",
+    "prepublishOnly": "bun run build"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.29.0",
